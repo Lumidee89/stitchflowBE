@@ -1,0 +1,2 @@
+<?php
+return ['per_client_kobo'=>(int)env('REWARD_PER_CLIENT_KOBO',30000),'monthly_cap_kobo'=>(int)env('REWARD_MONTHLY_CAP_KOBO',150000),'milestones'=>[3=>['amount_kobo'=>30000,'label'=>'3-client milestone bonus'],5=>['amount_kobo'=>50000,'label'=>'Growing Atelier milestone bonus'],10=>['amount_kobo'=>300000,'label'=>'10-client free month reward'],25=>['amount_kobo'=>0,'label'=>'Top Atelier status']]];

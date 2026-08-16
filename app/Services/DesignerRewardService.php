@@ -1,0 +1,11 @@
+<?php
+namespace App\Services;
+use App\Models\Customer;
+use App\Models\DesignerReward;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+class DesignerRewardService{
+ public function awardOnboarding(User $designer,User $client,Customer $customer):void{DB::transaction(function()use($designer,$client,$customer){$key="onboarding:{$designer->id}:{$client->id}";if(DesignerReward::where('event_key',$key)->exists())return;$earned=(int)DesignerReward::where('designer_id',$designer->id)->where('type','client_onboarded')->whereBetween('created_at',[now()->startOfMonth(),now()->endOfMonth()])->sum('amount_kobo');$base=min((int)config('rewards.per_client_kobo'),max(0,(int)config('rewards.monthly_cap_kobo')-$earned));DesignerReward::create(['designer_id'=>$designer->id,'client_user_id'=>$client->id,'customer_id'=>$customer->id,'type'=>'client_onboarded','event_key'=>$key,'amount_kobo'=>$base,'description'=>$base?'Client onboarding reward':'Client onboarded — monthly reward cap reached']);$count=DesignerReward::where('designer_id',$designer->id)->where('type','client_onboarded')->count();foreach(config('rewards.milestones') as $target=>$reward){if($count===(int)$target&&$reward['amount_kobo']>0)DesignerReward::firstOrCreate(['event_key'=>"milestone:{$designer->id}:{$target}"],['designer_id'=>$designer->id,'type'=>'milestone_bonus','amount_kobo'=>$reward['amount_kobo'],'description'=>$reward['label'],'metadata'=>['milestone'=>$target]]);}});}
+ public function balance(User|int $designer):int{$id=$designer instanceof User?$designer->id:$designer;return max(0,(int)DesignerReward::where('designer_id',$id)->sum('amount_kobo'));}
+ public function summary(User $designer):array{$count=DesignerReward::where('designer_id',$designer->id)->where('type','client_onboarded')->count();$next=collect(array_keys(config('rewards.milestones')))->map(fn($n)=>(int)$n)->first(fn($n)=>$n>$count);return ['onboarded_clients'=>$count,'credit_balance'=>$this->balance($designer)/100,'earned_this_month'=>DesignerReward::where('designer_id',$designer->id)->where('amount_kobo','>',0)->whereBetween('created_at',[now()->startOfMonth(),now()->endOfMonth()])->sum('amount_kobo')/100,'next_milestone'=>$next,'clients_to_next_milestone'=>$next?max(0,$next-$count):0,'badge'=>$count>=25?'Top Atelier':($count>=5?'Growing Atelier':null)];}
+}

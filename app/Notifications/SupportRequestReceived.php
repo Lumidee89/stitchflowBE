@@ -1,0 +1,3 @@
+<?php
+namespace App\Notifications; use App\Models\SupportRequest; use Illuminate\Bus\Queueable; use Illuminate\Notifications\Messages\MailMessage; use Illuminate\Notifications\Notification;
+class SupportRequestReceived extends Notification {use Queueable;public function __construct(public SupportRequest $request){}public function via(object $notifiable):array{return ['mail'];}public function toMail(object $notifiable):MailMessage{return(new MailMessage)->subject('StitchFlow support: '.$this->request->subject)->line('From: '.$this->request->name.' <'.$this->request->email.'>')->line($this->request->message)->action('Open admin dashboard',url('/admin'));}}

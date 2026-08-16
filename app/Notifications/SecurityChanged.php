@@ -1,0 +1,3 @@
+<?php
+namespace App\Notifications; use Illuminate\Bus\Queueable; use Illuminate\Notifications\Messages\MailMessage; use Illuminate\Notifications\Notification;
+class SecurityChanged extends Notification { use Queueable; public function __construct(public string $change){} public function via(object $notifiable):array{return ['mail','database'];} public function toMail(object $notifiable):MailMessage{return (new MailMessage)->subject('Security change on your StitchFlow account')->greeting('Hello '.$notifiable->name.',')->line($this->change)->line('If this was not you, contact support immediately and reset your password.');} public function toArray(object $notifiable):array{return ['type'=>'security_changed','title'=>'Account security updated','body'=>$this->change];}}

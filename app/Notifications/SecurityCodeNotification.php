@@ -1,0 +1,3 @@
+<?php
+namespace App\Notifications; use Illuminate\Bus\Queueable; use Illuminate\Notifications\Messages\MailMessage; use Illuminate\Notifications\Notification;
+class SecurityCodeNotification extends Notification { use Queueable; public function __construct(public string $code,public string $purpose){} public function via(object $notifiable):array{return ['mail'];} public function toMail(object $notifiable):MailMessage{$action=$this->purpose==='verify_email'?'verify your email':'reset your password';return (new MailMessage)->subject('Your StitchFlow security code')->greeting('Hello '.$notifiable->name.',')->line("Use this code to {$action}:")->line($this->code)->line('This code expires in 15 minutes. If you did not request it, you can safely ignore this email.');}}
